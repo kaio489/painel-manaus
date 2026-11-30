@@ -41,11 +41,9 @@ body.mf-admin{background:#f5f6f2!important}body.mf-admin #storefront{display:non
 .mf-bairro-field{position:relative}.mf-bairro-options{position:absolute;top:100%;left:0;right:0;z-index:30;max-height:225px;overflow:auto;background:#fff;border:1px solid #b8c7ad;border-radius:8px;box-shadow:0 8px 22px #20302022}.mf-bairro-options button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:white;color:#30452b;border:0;padding:11px 12px;cursor:pointer;font:inherit;font-size:13px}.mf-bairro-options button:hover,.mf-bairro-options button[aria-selected=true]{background:#edf3e7}.mf-bairro-options p{padding:12px;font-size:13px}.mf-delivery-live{background:#edf3e7;border-radius:10px;padding:13px;margin:14px 0;font-size:13px}.mf-delivery-live div{display:flex;justify-content:space-between;gap:12px;margin:3px 0}.mf-delivery-live div:last-child{border-top:1px solid #d1dcc8;padding-top:8px;margin-top:8px;font-size:16px}.mf-fee-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;max-height:480px;overflow:auto;padding:3px}.mf-fee-grid label{display:grid;grid-template-columns:minmax(0,1fr) 95px;align-items:center;gap:10px;font-size:13px}.mf-fee-grid input{text-align:right}#mf-fee-count{font-size:12px;color:#697461}
 
 #mf-panel .mf-stage-controls {display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
-.mf-admin [data-stage="waiting"] {--stage-bg:#ffe5e5;--stage-ink:#831e2a;--stage-edge:#cf3649}
-.mf-admin [data-stage="production"] {--stage-bg:#ffead7;--stage-ink:#813508;--stage-edge:#e87924}
-.mf-admin [data-stage="ready"] {--stage-bg:#fff2b8;--stage-ink:#604800;--stage-edge:#dba420}
-.mf-admin [data-stage="payment"],.mf-admin [data-stage="done"] {--stage-bg:#dff5e5;--stage-ink:#155333;--stage-edge:#40986a}
-.mf-admin [data-stage="delivery"] {--stage-bg:#e1efff;--stage-ink:#164784;--stage-edge:#4389ce}
+.mf-admin [data-stage="payment"] {--stage-bg:#ffe5e5;--stage-ink:#831e2a;--stage-edge:#cf3649}
+.mf-admin [data-stage="production"] {--stage-bg:#fff2b8;--stage-ink:#604800;--stage-edge:#dba420}
+.mf-admin [data-stage="delivery"],.mf-admin [data-stage="done"] {--stage-bg:#dff5e5;--stage-ink:#155333;--stage-edge:#40986a}
 #mf-panel .mf-stage-controls button,.mf-admin .mf-stage {background:var(--stage-bg,#efedf1);color:var(--stage-ink,#50475a);border:1px solid var(--stage-edge,#987fa7);border-radius:8px;font-weight:750}
 #mf-panel .mf-stage-controls button {display:flex;align-items:center;gap:7px;min-height:39px;font-size:11px;padding:6px 9px}
 #mf-panel .mf-stage-controls button[aria-pressed="true"] {box-shadow:inset 0 0 0 1px var(--stage-edge,#987fa7),0 2px 4px #0002}
@@ -254,6 +252,7 @@ body.mf-admin.mf-dark {background:#13231d!important}
 #mf-panel .mf-sales-summary svg {width:14px;height:14px;color:var(--p-muted)}
 #mf-panel .mf-stage-controls {padding:12px 16px;margin:0;border-bottom:1px solid var(--p-line)}
 #mf-panel .sf-order-filters {grid-template-columns:1.6fr repeat(5,minmax(0,1fr))}
+@media(min-width:1201px){#mf-panel .sf-order-filters:has(#mf-history-status) {grid-template-columns:1.6fr repeat(6,minmax(0,1fr))}}
 #mf-panel .sf-order-filters input,#mf-panel .sf-order-filters select {background:var(--p-card);color:var(--p-ink);border:1px solid var(--p-line);border-radius:6px;padding:6px 8px;height:38px;font-size:12px}
 #mf-panel .sf-order-filters .sf-search input {padding-left:32px}
 #mf-panel .sf-filter-field>span {font-size:11px}
@@ -283,7 +282,7 @@ body.mf-admin.mf-dark {background:#13231d!important}
 #mf-panel .mf-activity-bars {height:185px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 #mf-panel .mf-activity-bars>div {display:grid;grid-template-rows:auto 1fr auto;text-align:center;gap:4px;font-size:11px;color:var(--p-muted)}
 #mf-panel .mf-activity-bars i {align-self:end;justify-self:center;width:min(25px,80%);height:var(--bar);min-height:3px;border-radius:5px 5px 0 0;background:#91ac8a}
-#mf-panel .sf-stage-line:nth-of-type(2n) .sf-stage-dot {background:#deb45e}
+#mf-panel  .sf-stage-line[data-stage] .sf-stage-dot {background:var(--stage-edge,#977da5)}
 #mf-panel .sf-login {border:0;box-shadow:none}
 #mf-panel .sf-login h1,#mf-panel .sf-login>p {text-align:left}
 #mf-panel .sf-login>h1 {font:500 28px 'Jost',system-ui,sans-serif}
@@ -374,16 +373,24 @@ const dayOf=s=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Manaus',year:'
 let token='';try{token=sessionStorage.getItem('mf:session')||'';}catch(_){}
 let D={products:[],orders:[],stock:[],expenses:[],receipts:[],categories:[],settings:MF_SETTINGS};
 let tab='inicio',range='mes',anchor=today(),filter='',query='',busy=false,loaded=false,authed=false,setup=false,editImages=[],editProduct=null,editOrder=null,formDirty=false;
-const stageDefs=[['waiting','Aguardando produção','Novo','Confirmado'],['production','Em produção','Em produção'],['ready','Pronto','Pronto'],['payment','Aguardando pagamento'],['delivery','Saiu para entrega','Em entrega'],['cancelled','Cancelado','Cancelado']];
+const stageDefs=[['payment','Aguardando pagamento'],['production','Aguardando produção'],['delivery','Entrega']];
 const active=o=>!['Concluído','Cancelado'].includes(o.status);
 const unpaid=o=>active(o)&&dueTotal(o)>0.005;
-const pending=o=>active(o)&&(o.status==='Novo'||unpaid(o)||o.data.e==='Entrega'&&o.delivery_fee==null);
-const stageMatch=(o,s)=>s[0]==='payment'?unpaid(o):s.slice(2).includes(o.status);
+const needsFee=o=>o.data.e==='Entrega'&&o.delivery_fee==null;
+const pending=o=>active(o)&&(o.status==='Novo'||unpaid(o)||needsFee(o));
+const ready=o=>['Pronto','Em entrega'].includes(o.status);
+function stageKey(o){
+ if(!active(o))return o.status==='Cancelado'?'cancelled':'done';
+ if(ready(o))return 'delivery';
+ if(canSell())return unpaid(o)||needsFee(o)?'payment':'production';
+ return o.status==='Novo'?'payment':'production';
+}
+const stageMatch=(o,s)=>stageKey(o)===s[0];
 const statusText=s=>s==='Em entrega'?'Saiu para entrega':s;
-let pendingOpen=false,historyRange='todos',historyAnchor=today();
+let pendingOpen=false,historyRange='todos',historyAnchor=today(),historyStatus='completed',salesRange='todos',salesAnchor=today();
 function orderBadge(o){
- const stage=stageDefs.find(s=>s.slice(2).includes(o.status));
- return `<span class="mf-stage" data-stage="${stage?.[0]||'done'}">${E(statusText(o.status))}</span>`;
+ const key=stageKey(o),label=stageDefs.find(([stage])=>stage===key)?.[1]||statusText(o.status);
+ return `<span class="mf-stage" data-stage="${key}">${E(label)}</span>`;
 }
 function receiving(f,address=false){
  const delivery=f.e==='Entrega';
@@ -394,7 +401,7 @@ const orderAttrs=o=>`data-id="${E(o.id)}" data-version="${E(o.updated_at)}"`;
 function paymentPicker(o){
  if(!canSell()||!unpaid(o))return '';
  const method=E(o.data.p||'A definir');
- if(o.installments?.length||o.delivery_fee==null){
+ if(o.installments?.length||needsFee(o)){
   return `<div class="mf-pay-inline"><b>Pagamento: ${method}</b>${btn(o.installments?.length?'Ver parcelas':'Definir frete','order',orderAttrs(o))}</div>`;
  }
  return `<form class="mf-pay-inline" data-mf="quick-payment" ${orderAttrs(o)}><b>Pagamento: ${method}</b><label class="mf-pay-check"><input type="checkbox" name="settle" required> Recebi o saldo de ${R(dueTotal(o))}</label><button class="mf-button" type="submit">Confirmar pagamento</button></form>`;
@@ -406,16 +413,22 @@ function saveOrderValues(o,fields){
  };
 }
 
-function deliveryAction(o){
- return o.status==='Em entrega'&&o.data.e==='Entrega'&&(canSell()||me?.role==='entregador')?btn('Confirmar entrega','complete-delivery',orderAttrs(o),true):'';
+function canMarkReady(o){
+ return stageKey(o)==='production'&&(canSell()||me?.role==='producao'&&['Confirmado','Em produção'].includes(o.status));
+}
+function canComplete(o){
+ return ready(o)&&(canSell()||me?.role==='entregador'&&o.data.e==='Entrega');
+}
+function orderActionButton(o){
+ if(canMarkReady(o))return btn('Pronto','mark-ready',orderAttrs(o),true);
+ return canComplete(o)?btn(o.data.e==='Entrega'?'Confirmar entrega':'Confirmar retirada','complete-delivery',orderAttrs(o),true):'';
 }
 function orderStages(base){
- const keys=tab==='producao'?['waiting','production','ready']:tab==='entregas'?['ready','delivery']:null;
- return `<div class="mf-stage-controls" role="group" aria-label="Etapas dos pedidos">${stageDefs.filter(s=>!keys||keys.includes(s[0])).map(s=>`<button type="button" data-ma="order-stage" data-stage="${s[0]}" aria-pressed="${filter===s[0]}">${E(s[1].toLocaleUpperCase('pt-BR'))} <b>${base.filter(o=>stageMatch(o,s)).length}</b></button>`).join('')}</div>`;
+ return `<div class="mf-stage-controls" role="group" aria-label="Etapas dos pedidos">${stageDefs.map(s=>`<button type="button" data-ma="order-stage" data-stage="${s[0]}" aria-pressed="${filter===s[0]}">${E(s[1].toLocaleUpperCase('pt-BR'))} <b>${base.filter(o=>stageMatch(o,s)).length}</b></button>`).join('')}</div>`;
 }
 function pendingPanel(list){
  if(!list.length||!canSell())return '';
- return `<details class="mf-pending" id="mf-pending" ${pendingOpen?'open':''}><summary><span>Pré-pedidos e liberações pendentes</span><b>${list.length}</b></summary><div class="mf-pending-list">${list.map(o=>`<article><b>#MF-${E(o.id)} · ${E(o.data.c)}</b>${sellerLine(o)}<div class="mf-order-actions">${orderBadge(o)}${unpaid(o)?'<span class="mf-stage" data-stage="payment">Aguardando pagamento</span>':''}${o.data.e==='Entrega'&&o.delivery_fee==null?'<small>Frete a confirmar</small>':''}</div>${paymentPicker(o)}<div class="mf-row-actions">${btn('Ver pedido','order',orderAttrs(o))}${btn('Editar informações','edit-pending',orderAttrs(o))}</div></article>`).join('')}</div></details>`;
+ return `<details class="mf-pending" id="mf-pending" ${pendingOpen?'open':''}><summary><span>Pré-pedidos e liberações pendentes</span><b>${list.length}</b></summary><div class="mf-pending-list">${list.map(o=>`<article><b>#MF-${E(o.id)} · ${E(o.data.c)}</b>${sellerLine(o)}<div class="mf-order-actions">${orderBadge(o)}${ready(o)&&unpaid(o)?'<span class="mf-stage" data-stage="payment">Pagamento pendente</span>':''}${o.data.e==='Entrega'&&o.delivery_fee==null?'<small>Frete a confirmar</small>':''}</div>${paymentPicker(o)}<div class="mf-row-actions">${btn('Ver pedido','order',orderAttrs(o))}${btn('Editar informações','edit-pending',orderAttrs(o))}</div></article>`).join('')}</div></details>`;
 }
 function orderTimeline(o){
  const entries=[{status:'Novo',at:o.created_at}];
@@ -437,31 +450,32 @@ function openPendingEditor(id){
 function ordersRows(list){
  return table(['Pedido / Cliente','Recebimento','Produtos',...(canSell()?['Total']:[]),'Etapa','Ações'],list.map(o=>{
   const f=o.data;
-  return `<tr><td><div class="mf-order-person"><span class="mf-order-initial">${E(String(f.c||'?').trim().slice(0,1).toUpperCase())}</span><span><b>${E(f.c||'Cliente')}</b><small>#MF-${E(o.id)} · ${E(f.t)}</small>${sellerLine(o)}</span></div></td><td>${receiving(f)}<small>${E(schedule(f))}</small></td><td>${(f.itens||[]).slice(0,2).map(x=>`${E(x.q)}× ${E(x.n)}`).join('<br>')}${f.itens?.length>2?'<small>+ outros itens</small>':''}</td>${canSell()?`<td><b>${R(gross(o))}</b><small>${o.delivery_fee===null?'Frete a confirmar':dueTotal(o)>0?'Falta '+R(dueTotal(o)):'Recebido'}</small>${['pedidos','producao'].includes(tab)&&unpaid(o)?paymentPicker(o):''}</td>`:''}<td><div class="mf-order-actions">${orderBadge(o)}${deliveryAction(o)}</div></td><td><div class="mf-row-actions">${btn('Ver pedido','order',orderAttrs(o))}${canSell()?btn('Apagar','delete-order',orderAttrs(o)):''}</div></td></tr>`;
+  return `<tr><td><div class="mf-order-person"><span class="mf-order-initial">${E(String(f.c||'?').trim().slice(0,1).toUpperCase())}</span><span><b>${E(f.c||'Cliente')}</b><small>#MF-${E(o.id)} · ${E(f.t)}</small>${sellerLine(o)}</span></div></td><td>${receiving(f)}<small>${E(schedule(f))}</small></td><td>${(f.itens||[]).slice(0,2).map(x=>`${E(x.q)}× ${E(x.n)}`).join('<br>')}${f.itens?.length>2?'<small>+ outros itens</small>':''}</td>${canSell()?`<td><b>${R(gross(o))}</b><small>${o.delivery_fee===null?'Frete a confirmar':dueTotal(o)>0?'Falta '+R(dueTotal(o)):'Recebido'}</small>${tab==='pedidos'&&unpaid(o)?paymentPicker(o):''}</td>`:''}<td><div class="mf-order-actions">${orderBadge(o)}${orderActionButton(o)}</div></td><td><div class="mf-row-actions">${btn('Ver pedido','order',orderAttrs(o))}${canSell()?btn('Apagar','delete-order',orderAttrs(o)):''}</div></td></tr>`;
  }));
 }
 function scopedOrders(){
- if(tab==='historico')return D.orders.filter(o=>o.status==='Concluído'&&within(dayOf(o.created_at)));
- if(tab==='producao')return D.orders.filter(o=>['Confirmado','Em produção','Pronto'].includes(o.status));
- if(tab==='entregas')return D.orders.filter(o=>active(o)&&o.data.e==='Entrega');
- return D.orders.filter(o=>o.status!=='Concluído'&&within(dayOf(o.created_at)));
+ if(tab==='historico')return D.orders.filter(o=>!active(o)&&within(dayOf(o.created_at))&&
+  (!historyStatus||(historyStatus==='cancelled'?o.status==='Cancelado':o.status==='Concluído')));
+ if(tab==='entregas')return D.orders.filter(o=>ready(o)&&(me?.role!=='entregador'||o.data.e==='Entrega'));
+ return D.orders.filter(o=>active(o)&&within(dayOf(o.created_at)));
 }
 function orders(){
  const sales=tab==='pedidos',history=tab==='historico',base=scopedOrders(),list=orderResults(base),size=10;
  const pages=Math.max(1,Math.ceil(list.length/size));
  orderPage=Math.min(orderPage,pages);
- const header=sales?`<div class="mf-sales-tools"><div class="mf-sales-summary"><span>${icon('pedidos')}<b>${base.filter(active).length}</b> em andamento</span><span>${icon('historico')}<b>${base.filter(o=>active(o)&&!o.data.periodo_data).length}</b> sem horário definido</span><span>${icon('alert')}<b>${base.filter(unpaid).length}</b> com pagamento pendente</span></div>${pendingPanel(D.orders.filter(pending))}</div>`:'';
+ const header=sales?`<div class="mf-sales-tools"><div class="mf-sales-summary"><span>${icon('pedidos')}<b>${base.filter(active).length}</b> em andamento</span><span>${icon('historico')}<b>${base.filter(o=>active(o)&&!o.data.periodo_data).length}</b> sem horário definido</span><span>${icon('alert')}<b>${base.filter(o=>stageKey(o)==='payment').length}</b> com pagamento pendente</span></div>${pendingPanel(D.orders.filter(pending))}</div>`:'';
  const filters=(sales||history)?orderFilters():'';
  const actions=(sales||history)&&canSell()?`<div>${btn('Limpar filtros','clear-order-filters')}${sales?btn('Links dos vendedores','seller-links'):''}${btn('Exportar CSV','export-orders',list.length?'':'disabled')}</div>`:'';
  const pageNav=pages>1?`<div class="sf-pg"><span>Página ${orderPage} de ${pages}</span><div>${btn('Anterior','order-page',`data-page="${orderPage-1}" ${orderPage===1?'disabled':''}`)}${btn('Próxima','order-page',`data-page="${orderPage+1}" ${orderPage===pages?'disabled':''}`)}</div></div>`:'';
- return header+`<section class="sf-orders-panel">${history?'':orderStages(base)}${filters}<div class="sf-orders-results"><span><b>${list.length}</b> ${list.length===1?'pedido encontrado':'pedidos encontrados'}</span>${actions}</div>${list.length?ordersRows(list.slice((orderPage-1)*size,orderPage*size)):empty('Nenhum pedido encontrado','Confira os filtros e o período escolhido.')}${pageNav}</section>`;
+ return header+`<section class="sf-orders-panel">${sales?orderStages(base):''}${filters}<div class="sf-orders-results"><span><b>${list.length}</b> ${list.length===1?'pedido encontrado':'pedidos encontrados'}</span>${actions}</div>${list.length?ordersRows(list.slice((orderPage-1)*size,orderPage*size)):empty('Nenhum pedido encontrado','Confira os filtros e o período escolhido.')}${pageNav}</section>`;
 }
 function orderFilters(){
- const period=tab==='historico'?historyRange:range,ref=tab==='historico'?historyAnchor:anchor;
+ const period=tab==='historico'?historyRange:salesRange,ref=tab==='historico'?historyAnchor:salesAnchor;
  const fieldSelect=(label,id,choices,value)=>`<label class="sf-filter-field"><span>${label}</span><select id="${id}" aria-label="${label}">${choices.map(([k,name])=>`<option value="${k}" ${k===value?'selected':''}>${name}</option>`).join('')}</select></label>`;
  return `<div class="sf-order-filters"><label class="sf-search">${icon('search')}<input id="mf-search" type="search" aria-label="Buscar pedidos" placeholder="Buscar código, cliente ou produto" value="${E(query)}"></label>
  ${fieldSelect('Recebimento','mf-receive-filter',[['','Entrega e retirada'],['Entrega','Entrega'],['Retirada','Retirada']],receiveFilter)}
  ${canSell()?fieldSelect('Pagamento','mf-payment-filter',[['','Qualquer situação'],['pending','Com saldo'],['paid','Recebido']],paymentFilter):''}
+ ${tab==='historico'?fieldSelect('Situação','mf-history-status',[['completed','Concluídos'],['cancelled','Cancelados'],['','Concluídos e cancelados']],historyStatus):''}
  ${fieldSelect('Período','mf-range',[['dia','Dia'],['semana','Semana'],['mes','Mês'],['todos','Todo o período']],period)}
  <label class="sf-filter-field"><span>Data de referência</span><input type="date" id="mf-anchor" value="${E(ref)}"></label>
  ${fieldSelect('Ordenar','mf-order-sort',[['recent','Mais recentes'],['schedule','Data agendada'],['amount','Maior valor']].filter(([key])=>key!=='amount'||canSell()),orderSort)}</div>`;
@@ -479,12 +493,13 @@ const isStandaloneFile = /\/Painel_Manaus_Flores\.html$/i.test(location.pathname
 const localCatalog = location.protocol === 'file:' || isStandaloneFile ? 'Manaus_Flores.html' : publicCatalog;
 const panel=$('#mf-panel'),modal=$('#mf-modal');
 const tabs={inicio:['Painel','◈'],pedidos:['Vendas','▤'],historico:['Histórico de pedidos','◷'],producao:['Produção','✿'],entregas:['Entregas','↗'],produtos:['Catálogo','♧'],estoque:['Estoque','▦'],financeiro:['Financeiro','◷'],despesas:['Despesas','↙'],clientes:['Clientes','♙'],usuarios:['Usuários e senhas','♙'],configuracoes:['Bairros e taxas','⚙']};
-const statuses=['Novo','Confirmado','Em produção','Pronto','Em entrega','Concluído','Cancelado'];
 const ROLE_LABELS={administrador:'Administrador',vendas:'Vendas',producao:'Produção',entregador:'Entregador'};
-const ROLE_TABS={administrador:Object.keys(tabs),vendas:['pedidos','producao','entregas','produtos','estoque'],producao:['producao','entregas'],entregador:['entregas']};
+const ROLE_TABS={administrador:Object.keys(tabs),vendas:['pedidos','entregas','produtos'],producao:['pedidos','entregas'],entregador:['entregas']};
 let me=null,syncVersion='',latestKnownOrder=0,syncInFlight=false,settingsDirty=false,editUser=null;
 function allowedKeys(){
- const keys=Array.isArray(me?.tabs)?me.tabs.filter(k=>tabs[k]):ROLE_TABS[me?.role]||[];
+ const known=Array.isArray(me?.tabs)?me.tabs.filter(k=>tabs[k]):ROLE_TABS[me?.role]||[];
+ const keys=known.filter(k=>!['producao','estoque'].includes(k));
+ if(me?.role==='producao'&&known.includes('producao')&&!keys.includes('pedidos'))keys.unshift('pedidos');
  const showHistory=keys.includes('pedidos')&&canSell()||keys.includes('entregas')&&me?.role==='entregador';
  const visible=showHistory&&!keys.includes('historico')?[...keys,'historico']:keys;
  return me?.role==='administrador'&&!visible.includes('usuarios')?[...visible,'usuarios']:visible;
@@ -494,22 +509,21 @@ const canSell=()=>['administrador','vendas'].includes(me?.role);
 function updateIdentity(identity){if(!identity)return;const oldRole=me?.role;me=identity;if(!allowedKeys().includes(tab)){tab=allowedKeys()[0]||'entregas';if(location.hash.startsWith('#sistema'))history.replaceState(null,'','#sistema/'+tab);}if(oldRole&&oldRole!==me.role){if(modal.open)closeModal(true);settingsDirty=false;D.products=[];D.catalog_version='';toast('Seu perfil de acesso foi atualizado.');}}
 function clearSession(){token='';authed=false;loaded=false;me=null;syncVersion='';latestKnownOrder=0;settingsDirty=false;D={products:[],orders:[],stock:[],expenses:[],receipts:[],categories:[],users:[],settings:MF_SETTINGS};if(modal.open)closeModal(true);editOrder=null;try{sessionStorage.removeItem('mf:session');}catch(_){}}
 function syncLabel(text='● Atualização automática',offline=false){const pill=$('.mf-sync',panel);if(pill){pill.textContent=text;pill.style.background=offline?'#f9e8eb':'';pill.style.color=offline?'#a54f62':'';}}
-async function synchronize(){if(syncInFlight||busy||!authed||document.activeElement?.closest('.mf-pay-inline')||document.hidden||!document.body.classList.contains('mf-admin'))return;syncInFlight=true;const requestToken=token;try{const state=await api('sync');if(requestToken!==token||!authed)return;updateIdentity(state.me);if(String(state.version)!==String(syncVersion)){if(settingsDirty){if(Number(state.latest_order_id)>latestKnownOrder){latestKnownOrder=Number(state.latest_order_id)||0;toast('Novo pedido recebido. Finalize suas configurações para atualizar a tela.');}syncLabel('● Novos dados disponíveis');return;}const previousLatest=latestKnownOrder;const updated=await refresh(false);if(!updated)return;if(editOrder&&modal.open&&$('form[data-mf="order"],form[data-mf="operational"]',modal)&&!D.orders.some(o=>o.id===editOrder.id)){closeModal(true);toast('Este pedido foi apagado por outro usuário.');}const focused=$('input:focus,select:focus',panel),focusId=focused?.id,focusValue=focused?.value;render();if(focusId){const next=$('#'+CSS.escape(focusId),panel);if(next){next.value=focusValue;next.focus();}}if(latestKnownOrder>previousLatest)toast('Novo pedido recebido. O painel foi atualizado.');}syncLabel();}catch(error){if(authed)syncLabel('● Reconectando…',true);}finally{syncInFlight=false;}}
+async function synchronize(){if(syncInFlight||busy||orderFlowBusy.size||!authed||document.activeElement?.closest('.mf-pay-inline')||document.hidden||!document.body.classList.contains('mf-admin'))return;syncInFlight=true;const requestToken=token;try{const state=await api('sync');if(requestToken!==token||!authed)return;updateIdentity(state.me);if(String(state.version)!==String(syncVersion)){if(settingsDirty){if(Number(state.latest_order_id)>latestKnownOrder){latestKnownOrder=Number(state.latest_order_id)||0;toast('Novo pedido recebido. Finalize suas configurações para atualizar a tela.');}syncLabel('● Novos dados disponíveis');return;}const previousLatest=latestKnownOrder;const updated=await refresh(false);if(!updated)return;if(editOrder&&modal.open&&$('form[data-mf="order"],form[data-mf="operational"]',modal)&&!D.orders.some(o=>o.id===editOrder.id)){closeModal(true);toast('Este pedido foi apagado por outro usuário.');}const focused=$('input:focus,select:focus',panel),focusId=focused?.id,focusValue=focused?.value;render();if(focusId){const next=$('#'+CSS.escape(focusId),panel);if(next){next.value=focusValue;next.focus();}}if(latestKnownOrder>previousLatest)toast('Novo pedido recebido. O painel foi atualizado.');}syncLabel();}catch(error){if(authed)syncLabel('● Reconectando…',true);}finally{syncInFlight=false;}}
 function usersSection(){if(!isAdmin())return '';const rows=(D.users||[]).map(user=>`<tr><td><b>${E(user.name||user.username)}<\/b><small>${E(user.username)}<\/small><\/td><td>${E(ROLE_LABELS[user.role])}<\/td><td>${badge(user.active?'Ativo':'Desativado')}<\/td><td><div class="mf-row-actions">${btn('Editar','edit-user',`data-username="${E(user.username)}"`)}${user.username!=='manausflores'&&user.username!==me.username?btn(user.active?'Desativar':'Ativar','toggle-user',`data-username="${E(user.username)}" data-active="${!user.active}"`):''}<\/div><\/td><\/tr>`);return box('Controle de usuários',`<div class="mf-permissions">${Object.entries(ROLE_LABELS).map(([key,label])=>`<div><b>${E(label)}<\/b><p>${key==='administrador'?'Todas as áreas':ROLE_TABS[key].map(t=>tabs[t][0]).join(' · ')}<\/p><\/div>`).join('')}<\/div>${rows.length?table(['Usuário','Perfil','Situação','Ações'],rows):empty('Nenhum usuário')}`,btn('+ Novo usuário','new-user','',true));}
 function openUser(username){if(!isAdmin())return;editUser=(D.users||[]).find(u=>u.username===username)||null;const u=editUser||{username:'',name:'',role:'vendas',active:true},protectedOwner=u.username==='manausflores';showModal(editUser?'Editar usuário':'Novo usuário',`<form class="mf-form" data-mf="user"><div class="two">${field('Nome','name',u.name,'text','required maxlength="100"')}${field('Usuário de acesso','username',u.username,'text',`required pattern="[A-Za-z0-9_.-]{3,60}" autocomplete="off" autocapitalize="none" ${editUser?'readonly':''}`)}<\/div><label>Perfil<select name="role" ${protectedOwner?'disabled':''}>${Object.entries(ROLE_LABELS).map(([k,label])=>`<option value="${k}" ${u.role===k?'selected':''}>${label}<\/option>`).join('')}<\/select><\/label><p class="mf-hint" id="mf-role-help">${u.role==='administrador'?'Acesso a todas as áreas.':ROLE_TABS[u.role].map(k=>tabs[k][0]).join(' · ')}<\/p>${field(editUser?'Nova senha · deixe em branco para manter':'Senha · mínimo 6 caracteres','password','','password',`${editUser?'':'required'} minlength="6" maxlength="200" autocomplete="new-password"`)}<label class="mf-check"><input type="checkbox" name="active" ${u.active?'checked':''} ${protectedOwner?'disabled':''}>Usuário ativo<\/label>${protectedOwner?'<p class="mf-hint">Administrador principal. Sua senha também confirma a exclusão dos pedidos.<\/p>':''}<p class="mf-error" id="mf-form-error" hidden role="alert"><\/p>${footer()}<\/form>`);}
 function openDeleteOrder(id){if(!canSell())return;const o=D.orders.find(x=>String(x.id)===String(id));if(!o)return;if(formDirty&&modal.open&&!confirm('Descartar as alterações ainda não salvas deste pedido?'))return;showModal('Apagar pedido #MF-'+o.id,`<form class="mf-form" data-mf="delete-order" data-id="${o.id}"><p class="mf-hint">O pedido de ${E(o.data.c)} sairá do painel e dos relatórios. O administrador poderá recuperá-lo em “Pedidos apagados”.<\/p>${field('Senha do administrador principal','password','','password','required autocomplete="current-password"')}<p class="mf-error" id="mf-form-error" hidden role="alert"><\/p><div class="mf-modal-foot">${btn('Cancelar','close-modal')}<button class="mf-button primary" type="submit">Apagar pedido<\/button><\/div><\/form>`);}
 async function openDeletedOrders(){if(!isAdmin())return;const list=await api('deleted_orders');showModal('Pedidos apagados',list.length?table(['Pedido','Cliente','Apagado em',''],list.map(o=>`<tr><td>#MF-${o.id}<\/td><td>${E(o.customer)}<\/td><td>${date(o.deleted_at)}<small>${E(o.deleted_by)}<\/small><\/td><td>${btn('Restaurar','restore-order',`data-id="${o.id}"`)}<\/td><\/tr>`)):empty('Nenhum pedido apagado'));}
-function operationalStatuses(o){if(me.role==='producao'&&['Confirmado','Em produção','Pronto'].includes(o.status))return ['Confirmado','Em produção','Pronto'];if(me.role==='entregador'&&o.data.e==='Entrega'){if(o.status==='Pronto')return ['Pronto','Em entrega'];if(o.status==='Em entrega')return ['Em entrega','Concluído'];}return [];}
 function openOperationalOrder(o){
  editOrder=o;
- const f=o.data,choices=operationalStatuses(o),phone=f.rt||f.t;
- showModal('Pedido #MF-'+o.id,`<div class="mf-order-overview"><div class="mf-order-actions">${orderBadge(o)}${deliveryAction(o)}</div>
+ const f=o.data,phone=f.rt||f.t;
+ showModal('Pedido #MF-'+o.id,`<div class="mf-order-overview"><div class="mf-order-actions">${orderBadge(o)}${orderActionButton(o)}</div>
  <div class="mf-detail-grid"><div><b>Quem recebe</b><p>${E(f.rn||f.c)} · ${E(phone)}</p>${f.an?'<small>Entrega anônima</small>':''}</div><div>${receiving(f,true)}<small>${E(schedule(f))}</small></div></div>
  <div class="mf-order-items">${(f.itens||[]).map(i=>`<div>${E(i.q)}× ${E(i.n)}</div>`).join('')}</div>
  ${f.m?`<p class="mf-order-message"><b>Cartão:</b> ${E(f.m)}</p>`:''}${orderTimeline(o)}
  <div class="mf-row-actions">${phone?`<a class="mf-button" href="https://wa.me/${E(phoneDigits(phone))}" target="_blank" rel="noopener">Falar com quem recebe ↗</a>`:''}
  ${f.e==='Entrega'?`<a class="mf-button" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.a||'Manaus')}" target="_blank" rel="noopener">Ver endereço ↗</a>`:''}${btn('Imprimir pedido','print-order')}</div>
- ${choices.length?`<details class="mf-order-settings"><summary>Atualizar etapa</summary><form class="mf-form" data-mf="operational"><label>Status<select name="status">${options(choices,o.status)}</select></label><p class="mf-error" id="mf-form-error" hidden role="alert"></p>${footer()}</form></details>`:''}</div>`,true);
+</div>`,true);
 }
 function actionAllowed(action){if(['new-user','edit-user','toggle-user','deleted-orders','restore-order','backup','expense','new-expense','delete-expense'].includes(action))return isAdmin();if(['new-order','delete-order','product','new-product','delete-product','categories','delete-category','stock','new-stock','delete-stock','export-orders'].includes(action))return canSell();return true;}
 
@@ -530,7 +544,7 @@ modal.addEventListener('cancel',e=>{if(formDirty&&!confirm('Fechar sem salvar as
 modal.addEventListener('input',()=>formDirty=true);
 function footer(){return `<div class="mf-modal-foot">${btn('Cancelar','close-modal')}<button class="mf-button primary" type="submit">Salvar alterações<\/button><\/div>`;}
 const currentRange=()=>range,currentAnchor=()=>anchor;
-function bounds(){const range=tab==='historico'?historyRange:currentRange(),anchor=tab==='historico'?historyAnchor:currentAnchor();let start=anchor,end=anchor;const a=new Date(anchor+'T12:00:00Z');if(range==='mes'){start=anchor.slice(0,7)+'-01';end=new Date(Date.UTC(a.getUTCFullYear(),a.getUTCMonth()+1,0)).toISOString().slice(0,10);}else if(range==='semana'){const n=(a.getUTCDay()+6)%7;a.setUTCDate(a.getUTCDate()-n);start=a.toISOString().slice(0,10);a.setUTCDate(a.getUTCDate()+6);end=a.toISOString().slice(0,10);}else if(range==='todos'){start='0000-01-01';end='9999-12-31';}return {start,end};}
+function bounds(){const range=tab==='historico'?historyRange:tab==='pedidos'?salesRange:currentRange(),anchor=tab==='historico'?historyAnchor:tab==='pedidos'?salesAnchor:currentAnchor();let start=anchor,end=anchor;const a=new Date(anchor+'T12:00:00Z');if(range==='mes'){start=anchor.slice(0,7)+'-01';end=new Date(Date.UTC(a.getUTCFullYear(),a.getUTCMonth()+1,0)).toISOString().slice(0,10);}else if(range==='semana'){const n=(a.getUTCDay()+6)%7;a.setUTCDate(a.getUTCDate()-n);start=a.toISOString().slice(0,10);a.setUTCDate(a.getUTCDate()+6);end=a.toISOString().slice(0,10);}else if(range==='todos'){start='0000-01-01';end='9999-12-31';}return {start,end};}
 const within=s=>{const b=bounds();return s>=b.start&&s<=b.end;};
 const validOrders=()=>D.orders.filter(o=>o.status!=='Cancelado');
 const periodOrders=()=>validOrders().filter(o=>within(dayOf(o.created_at)));
@@ -570,9 +584,10 @@ const iconPaths={
  alert:'M12 3 2 21h20zM12 9v5m0 3v.5'
 };
 const icon=key=>`<svg class="sf-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${iconPaths[key]||iconPaths.pedidos}"></path></svg>`;
-const navGroups=[['Operação',['inicio','pedidos','historico','producao','entregas','estoque']],['Gestão',['financeiro','despesas','clientes']],['Sistema',['produtos','usuarios','configuracoes']]];
-const subtitles={inicio:'Visão geral da operação, alertas e movimento da loja',pedidos:'Controle de pedidos, pagamentos e contatos pendentes',historico:'Consulte entregas e retiradas concluídas',producao:'Fila de produção e pedidos prontos',entregas:'Acompanhe rotas e confirmações de entrega',estoque:'Controle de flores, embalagens e materiais',financeiro:'Vendas, recebimentos e saldo do período',despesas:'Acompanhe os lançamentos da loja',clientes:'Contatos e histórico de compras',produtos:'Produtos exibidos no catálogo',usuarios:'Acessos e perfis da equipe',configuracoes:'Gerencie bairros atendidos e taxas de entrega'};
+const navGroups=[['Operação',['inicio','pedidos','historico','entregas']],['Gestão',['financeiro','despesas','clientes']],['Sistema',['produtos','usuarios','configuracoes']]];
+const subtitles={inicio:'Visão geral da operação, alertas e movimento da loja',pedidos:'Controle de pedidos, pagamentos e contatos pendentes',historico:'Consulte pedidos concluídos e cancelados',producao:'Fila de produção e pedidos prontos',entregas:'Acompanhe rotas e confirmações de entrega',estoque:'Controle de flores, embalagens e materiais',financeiro:'Vendas, recebimentos e saldo do período',despesas:'Acompanhe os lançamentos da loja',clientes:'Contatos e histórico de compras',produtos:'Produtos exibidos no catálogo',usuarios:'Acessos e perfis da equipe',configuracoes:'Gerencie bairros atendidos e taxas de entrega'};
 const compactPage=()=>tab==='pedidos';
+const orderFlowBusy=new Set();
 let dashboardStage='',menuOpen=false,orderPage=1,receiveFilter='',paymentFilter='',orderSort='recent',dark=false;
 try{dark=localStorage.getItem('mf:theme')==='dark';}catch(_){}
 function setMenu(open,restore=false){
@@ -591,7 +606,7 @@ function render(){
   const visible=items.filter(k=>keys.includes(k));
   if(!visible.length)return '';
   return `<p class="sf-sg">${group}</p>${visible.map(k=>{
-   const count=k==='pedidos'?D.orders.filter(active).length:k==='producao'?D.orders.filter(o=>['Confirmado','Em produção'].includes(o.status)).length:k==='entregas'?D.orders.filter(o=>o.data.e==='Entrega'&&['Pronto','Em entrega'].includes(o.status)).length:0;
+   const count=k==='pedidos'?D.orders.filter(active).length:k==='entregas'?D.orders.filter(o=>ready(o)&&(me?.role!=='entregador'||o.data.e==='Entrega')).length:0;
    return `<button type="button" data-ma="nav" data-tab="${k}" class="${k===tab?'active on':''}" ${k===tab?'aria-current="page"':''}>${icon(k)}<span>${tabs[k][0]}</span>${count?`<em>${count}</em>`:''}</button>`;
   }).join('')}`;
  }).join('');
@@ -683,10 +698,10 @@ function openOrder(id){
  const o=D.orders.find(x=>String(x.id)===String(id));if(!o)return;
  if(!canSell())return openOperationalOrder(o);
  editOrder=o;const f=o.data;
- showModal('Pedido #MF-'+o.id,`<div class="mf-order-overview"><div class="mf-order-actions">${orderBadge(o)}${unpaid(o)?'<span class="mf-stage" data-stage="payment">Aguardando pagamento</span>':''}${deliveryAction(o)}</div><div class="mf-detail-grid"><div><b>Cliente</b><p>${E(f.c)} · ${E(f.t)}</p>${sellerLine(o)}</div><div><b>Quem recebe</b><p>${E(f.rn||f.c)} · ${E(f.rt||f.t)}</p>${f.an?'<small>Entrega anônima</small>':''}</div><div>${receiving(f,true)}<small>${E(schedule(f))}</small></div><div><b>Pagamento</b><p>${E(f.p||'A definir')}</p><small>${R(o.received)} recebido</small></div></div>
+ showModal('Pedido #MF-'+o.id,`<div class="mf-order-overview"><div class="mf-order-actions">${orderBadge(o)}${ready(o)&&unpaid(o)?'<span class="mf-stage" data-stage="payment">Pagamento pendente</span>':''}${orderActionButton(o)}</div><div class="mf-detail-grid"><div><b>Cliente</b><p>${E(f.c)} · ${E(f.t)}</p>${sellerLine(o)}</div><div><b>Quem recebe</b><p>${E(f.rn||f.c)} · ${E(f.rt||f.t)}</p>${f.an?'<small>Entrega anônima</small>':''}</div><div>${receiving(f,true)}<small>${E(schedule(f))}</small></div><div><b>Pagamento</b><p>${E(f.p||'A definir')}</p><small>${R(o.received)} recebido</small></div></div>
  <div class="mf-order-items">${(f.itens||[]).map(i=>`<div>${E(i.q)}× ${E(i.n)} <b>${R(i.q*i.p)}</b></div>`).join('')}<strong>Total: ${R(gross(o))}</strong></div>${f.m?`<p class="mf-order-message"><b>Cartão:</b> ${E(f.m)}</p>`:''}${orderTimeline(o)}
  <div class="mf-row-actions"><a class="mf-button" href="https://wa.me/${E(phoneDigits(f.t))}" target="_blank" rel="noopener">Falar com cliente ↗</a>${f.e==='Entrega'?`<a class="mf-button" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.a||'Manaus')}" target="_blank" rel="noopener">Ver endereço ↗</a>`:''}${btn('Imprimir pedido','print-order')}${pending(o)?btn('Editar informações','edit-pending',orderAttrs(o)):''}${btn('Apagar pedido','delete-order',orderAttrs(o))}</div>
- <details class="mf-order-settings"><summary>Etapa, agendamento e financeiro</summary><form class="mf-form" data-mf="order"><div class="two"><label>Status<select name="status">${options(statuses,o.status)}<\/select><\/label>${field('Taxa de entrega (R$)','delivery_fee',o.delivery_fee??'','number','min="0" step="0.01" placeholder="A confirmar"')}<\/div><div class="two">${field('Data agendada','periodo_data',f.periodo_data||today(),'date','required')}<label>Período<select name="periodo"><option value="manha" ${f.periodo==='manha'?'selected':''}>Manhã · 08h–12h<\/option><option value="tarde" ${f.periodo==='tarde'?'selected':''}>Tarde · 13h–21h<\/option><\/select><\/label><\/div><div class="two">${field('Líquido esperado após taxas (R$)','net',o.net,'number','required min="0" step="0.01"')}${field('Valor já recebido (R$)','received',o.received,'number','required min="0" step="0.01"')}<\/div><div class="two">${field('Data da nova entrada / ajuste','received_day',today(),'date','required')}${btn('Usar total com a entrega','calculate-net')}<\/div><p class="mf-hint">Inclua as taxas do cartão no líquido esperado. Ao alterar o valor recebido, a diferença entra no financeiro na data escolhida.<\/p><h3 style="font:22px Georgia,serif;margin-top:12px">Parcelas e vencimentos<\/h3><p class="mf-hint">Deixe sem parcelas para recebimento único. Para parcelar, distribua o líquido esperado e marque cada pagamento. Parcelas vencidas aparecem em destaque no financeiro.<\/p><div class="mf-controls"><input id="mf-install-count" type="number" min="1" max="24" value="${Math.max(1,o.installments?.length||1)}" aria-label="Quantidade de parcelas" style="width:85px!important">${btn('Gerar parcelas mensais','generate-installments')}${btn('+ Parcela','add-installment')}<\/div><div class="mf-installments" id="mf-installments">${(o.installments||[]).map(installmentRow).join('')}<\/div><label>Observações internas<textarea name="staff_note" rows="3">${E(o.staff_note)}<\/textarea><\/label><p class="mf-error" id="mf-form-error" hidden role="alert"><\/p>${footer()}<\/form></details></div>`,true);
+ <details class="mf-order-settings"><summary>Etapa, agendamento e financeiro</summary><form class="mf-form" data-mf="order"><div class="two"><label>Status<select name="status">${options(active(o)?[o.status,'Cancelado']:[o.status],o.status)}<\/select><\/label>${field('Taxa de entrega (R$)','delivery_fee',o.delivery_fee??'','number','min="0" step="0.01" placeholder="A confirmar"')}<\/div><div class="two">${field('Data agendada','periodo_data',f.periodo_data||today(),'date','required')}<label>Período<select name="periodo"><option value="manha" ${f.periodo==='manha'?'selected':''}>Manhã · 08h–12h<\/option><option value="tarde" ${f.periodo==='tarde'?'selected':''}>Tarde · 13h–21h<\/option><\/select><\/label><\/div><div class="two">${field('Líquido esperado após taxas (R$)','net',o.net,'number','required min="0" step="0.01"')}${field('Valor já recebido (R$)','received',o.received,'number','required min="0" step="0.01"')}<\/div><div class="two">${field('Data da nova entrada / ajuste','received_day',today(),'date','required')}${btn('Usar total com a entrega','calculate-net')}<\/div><p class="mf-hint">Inclua as taxas do cartão no líquido esperado. Ao alterar o valor recebido, a diferença entra no financeiro na data escolhida.<\/p><h3 style="font:22px Georgia,serif;margin-top:12px">Parcelas e vencimentos<\/h3><p class="mf-hint">Deixe sem parcelas para recebimento único. Para parcelar, distribua o líquido esperado e marque cada pagamento. Parcelas vencidas aparecem em destaque no financeiro.<\/p><div class="mf-controls"><input id="mf-install-count" type="number" min="1" max="24" value="${Math.max(1,o.installments?.length||1)}" aria-label="Quantidade de parcelas" style="width:85px!important">${btn('Gerar parcelas mensais','generate-installments')}${btn('+ Parcela','add-installment')}<\/div><div class="mf-installments" id="mf-installments">${(o.installments||[]).map(installmentRow).join('')}<\/div><label>Observações internas<textarea name="staff_note" rows="3">${E(o.staff_note)}<\/textarea><\/label><p class="mf-error" id="mf-form-error" hidden role="alert"><\/p>${footer()}<\/form></details></div>`,true);
 }
 function openNewOrder(){showModal('Registrar venda manual',`<form class="mf-form" data-mf="manual">${field('Nome do cliente','c','','text','required')}${field('Telefone','t','','tel','required')}<label>Produtos / descrição<textarea name="item" rows="3" required><\/textarea><\/label><div class="two">${field('Total dos produtos (R$)','subtotal','','number','required min="0" step="0.01"')}<label>Forma de pagamento<select name="p">${options(['Pix','Crédito','Débito','PagSeguro','Mercado Pago','Crediário Bemol'],'Pix')}<\/select><\/label><\/div><div class="two">${field('Data da retirada / entrega','periodo_data',today(),'date','required')}<label>Período<select name="periodo"><option value="manha">Manhã · 08h–12h<\/option><option value="tarde">Tarde · 13h–21h<\/option><\/select><\/label><\/div><label>Recebimento<select name="e"><option>Retirada<\/option><option>Entrega<\/option><\/select><\/label>${field('Endereço de entrega (se houver)','a')}${field('Quem vai receber (se houver)','rn')}${field('Telefone de quem recebe','rt','','tel')}<button type="submit" class="mf-button primary">Registrar e abrir pedido<\/button><\/form>`);}
 function exportFile(name,text,mime){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([text],{type:mime}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
@@ -727,19 +742,33 @@ async function handleAction(el){const a=el.dataset.ma,id=el.dataset.id;if(!actio
  if(a==='menu-close')return setMenu(false,true);
  if(a==='theme'){dark=!dark;try{localStorage.setItem('mf:theme',dark?'dark':'light');}catch(_){}render();$('[data-ma="theme"]',panel)?.focus();return;}
  if(a==='dashboard-stage'){dashboardStage=el.dataset.stage;location.hash='#sistema/pedidos';return;}
- if(a==='clear-order-filters'){query='';receiveFilter='';paymentFilter='';orderSort='recent';filter='';orderPage=1;if(tab==='historico'){historyRange='todos';historyAnchor=today();}else{range='mes';anchor=today();}render();return;}
+ if(a==='clear-order-filters'){query='';receiveFilter='';paymentFilter='';orderSort='recent';filter='';orderPage=1;if(tab==='historico'){historyRange='todos';historyAnchor=today();historyStatus='completed';}else{salesRange='todos';salesAnchor=today();}render();return;}
  if(a==='order-page'){orderPage=Number(el.dataset.page);render();return;}
  if(a==='order-stage'){filter=filter===el.dataset.stage?'':el.dataset.stage;orderPage=1;render();return;}
  if(a==='edit-pending')return openPendingEditor(id);
- if(a==='complete-delivery'){
-  const o=D.orders.find(order=>String(order.id)===id);
-  const question=canSell()&&o&&unpaid(o)
-   ?'O pedido #MF-'+id+' tem saldo de '+R(dueTotal(o))+'. Confirmar a entrega mesmo assim?'
-   :'Confirmar a entrega do pedido #MF-'+id+'?';
-  if(!o||o.status!=='Em entrega'||o.data.e!=='Entrega'||!(canSell()||me?.role==='entregador')||el.disabled||!confirm(question))return;
-  el.disabled=true;
-  try{await api('order_status',{id,status:'Concluído',expected_updated_at:el.dataset.version});if(modal.open)closeModal(true);await refresh();toast('Entrega confirmada.');}
-  finally{if(el.isConnected)el.disabled=false;}
+ if(a==='mark-ready'||a==='complete-delivery'){
+  let o=D.orders.find(order=>String(order.id)===id);
+  const marking=a==='mark-ready',delivery=o?.data.e==='Entrega';
+  if(!o||!(marking?canMarkReady(o):canComplete(o))||el.disabled||orderFlowBusy.has(id))return;
+  if(o.updated_at!==el.dataset.version)throw new Error('pedido_alterado');
+  if(!marking){
+   const verb=delivery?'entrega':'retirada';
+   const balance=canSell()&&unpaid(o)?'O pedido tem saldo de '+R(dueTotal(o))+'. ':'';
+   if(!confirm(balance+'Confirmar '+verb+' do pedido #MF-'+id+'?'))return;
+  }
+  orderFlowBusy.add(id);el.disabled=true;
+  try{
+   if(!marking&&me?.role==='entregador'&&o.status==='Pronto'){
+    await api('order_status',{id,status:'Em entrega',expected_updated_at:o.updated_at});
+    if(!await refresh(false))throw new Error('Atualize o painel e confirme a entrega novamente.');
+    o=D.orders.find(order=>String(order.id)===id);
+    if(o?.status!=='Em entrega')throw new Error('pedido_alterado');
+   }
+   await api('order_status',{id,status:marking?'Pronto':'Concluído',expected_updated_at:o.updated_at});
+   if(modal.open)closeModal(true);
+   await refresh();
+   toast(marking?'Pedido pronto. Disponível em Entregas.':(delivery?'Entrega':'Retirada')+' confirmada. Pedido no Histórico.');
+  }finally{orderFlowBusy.delete(id);if(el.isConnected)el.disabled=false;}
   return;
  }
  if(a==='order')return openOrder(id);
@@ -756,12 +785,13 @@ async function handleAction(el){const a=el.dataset.ma,id=el.dataset.id;if(!actio
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menuOpen&&!modal.open)setMenu(false,true);});
 document.addEventListener('toggle',e=>{if(e.target.id==='mf-pending')pendingOpen=e.target.open;},true);
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-ma]');if(!el)return;try{await handleAction(el);}catch(error){toast(message(error));}});
-document.addEventListener('change',async e=>{const el=e.target;if(el.name==='role'&&el.closest('form[data-mf="user"]')){const help=$('#mf-role-help');if(help)help.textContent=el.value==='administrador'?'Acesso a todas as áreas.':ROLE_TABS[el.value].map(k=>tabs[k][0]).join(' · ');}if(['mf-receive-filter','mf-payment-filter','mf-order-sort'].includes(el.id)){
+document.addEventListener('change',async e=>{const el=e.target;if(el.name==='role'&&el.closest('form[data-mf="user"]')){const help=$('#mf-role-help');if(help)help.textContent=el.value==='administrador'?'Acesso a todas as áreas.':ROLE_TABS[el.value].map(k=>tabs[k][0]).join(' · ');}if(['mf-receive-filter','mf-payment-filter','mf-order-sort','mf-history-status'].includes(el.id)){
  if(el.id==='mf-receive-filter')receiveFilter=el.value;
  if(el.id==='mf-payment-filter')paymentFilter=el.value;
  if(el.id==='mf-order-sort')orderSort=el.value;
+ if(el.id==='mf-history-status')historyStatus=el.value;
  orderPage=1;render();$('#'+el.id,panel)?.focus();return;
- }if(el.id==='mf-range'){orderPage=1;if(tab==='historico')historyRange=el.value;else range=el.value;render();}else if(el.id==='mf-anchor'){orderPage=1;if(tab==='historico')historyAnchor=el.value||today();else anchor=el.value||today();render();}else if(el.id==='mf-status-filter'){filter=el.value;render();}else if(el.id==='mf-image-files'){try{await addFiles(el.files);}catch(error){toast(message(error));}}});
+ }if(el.id==='mf-range'){orderPage=1;if(tab==='historico')historyRange=el.value;else if(tab==='pedidos')salesRange=el.value;else range=el.value;render();}else if(el.id==='mf-anchor'){orderPage=1;if(tab==='historico')historyAnchor=el.value||today();else if(tab==='pedidos')salesAnchor=el.value||today();else anchor=el.value||today();render();}else if(el.id==='mf-status-filter'){filter=el.value;render();}else if(el.id==='mf-image-files'){try{await addFiles(el.files);}catch(error){toast(message(error));}}});
 let searchTimer;document.addEventListener('input',e=>{if(e.target.id!=='mf-fee-search'&&e.target.closest('form[data-mf="settings"],form[data-mf="delivery-fees"]'))settingsDirty=true;if(e.target.id==='mf-fee-search'){filterDeliveryRows(e.target.closest('form'));return;}if(e.target.id!=='mf-search')return;clearTimeout(searchTimer);searchTimer=setTimeout(()=>{if(!e.target.isConnected)return;query=e.target.value;orderPage=1;const pos=e.target.selectionStart;$('#mf-view').innerHTML=views[tab]();const input=$('#mf-search');input?.focus();if(input&&input.type!=='search')input.setSelectionRange(pos,pos);},200);});
 document.addEventListener('paste',async e=>{if(e.target.id!=='mf-paste-image')return;const files=Array.from(e.clipboardData?.items||[]).filter(x=>x.type.startsWith('image/')).map(x=>x.getAsFile());if(files.length){e.preventDefault();try{await addFiles(files);}catch(error){toast(message(error));}}});
 document.addEventListener('submit',async e=>{const f=e.target;if(!f.dataset.mf)return;e.preventDefault();const submit=$('[type=submit]',f)||$('button:not([type=button])',f);if(submit?.disabled)return;const data=Object.fromEntries(new FormData(f)),type=f.dataset.mf;if(submit)submit.disabled=true;try{
@@ -773,8 +803,8 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f.dataset.mf)r
   const o=D.orders.find(order=>String(order.id)===f.dataset.id);
   if(!o||o.updated_at!==f.dataset.version)throw new Error('pedido_alterado');
   if(type==='quick-payment'){
-   if(!unpaid(o)||o.installments?.length||o.delivery_fee==null||!f.elements.settle.checked)throw new Error('Confira o saldo e as parcelas do pedido.');
-   await api('save_order',saveOrderValues(o,{received:o.net,received_day:today()}));
+   if(!unpaid(o)||o.installments?.length||needsFee(o)||!f.elements.settle.checked)throw new Error('Confira o saldo e as parcelas do pedido.');
+   await api('save_order',saveOrderValues(o,{received:o.net,received_day:today(),status:o.status==='Novo'?'Confirmado':o.status}));
   }else{
    if(!pending(o))throw new Error('O pedido já saiu da fila de pendências.');
    await api('save_order',saveOrderValues(o,{periodo_data:data.periodo_data,periodo:data.periodo,staff_note:data.staff_note}));
@@ -782,7 +812,7 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f.dataset.mf)r
   }
   await refresh();toast(type==='quick-payment'?'Pagamento recebido.':'Informações atualizadas.');return;
  }
- if(type==='operational'){await api('order_status',{id:editOrder.id,status:data.status,expected_updated_at:editOrder.updated_at});closeModal(true);await refresh();toast('Status atualizado.');return;}
+
  if(type==='product'){if(!editImages.length)throw new Error('Adicione pelo menos uma foto.');const p={...editProduct,...data,price:number(data.price),main_image:editImages[0],gallery_images:editImages.slice(1),available:f.elements.available.checked,active:f.elements.active.checked};delete p.image_url;await api('save_product',p);D.catalog_version='';await MF_API('catalog',{p_lim:100}).then(SF.setRows);}
  else if(type==='category'){await api('save_category',data);await refresh();openCategories();return;}
  else if(type==='stock')await api('save_stock',data);
@@ -791,7 +821,7 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f.dataset.mf)r
  else if(type==='settings'){if(!data.instagram.startsWith('https://'))throw new Error('Use um link https:// para o Instagram.');await api('save_settings',data);settingsDirty=false;await refresh();toast('Configurações salvas.');return;}
  else if(type==='password'){await api('password',data);}
  else if(type==='manual'){const v=number(data.subtotal),o={...data,itens:[{id:'manual',q:1,n:data.item,p:v}],loja:'mf',m:'',an:false};const id=await api('manual_order',{data:o,subtotal:v});await refresh();formDirty=false;openOrder(id);toast('Venda registrada.');return;}
- else if(type==='order'){const installments=$$('.mf-installment',f).map(row=>({amount:number($('[name=inst-amount]',row).value),due:$('[name=inst-due]',row).value,paid:$('[name=inst-paid]',row).checked}));const net=number(data.net);if(installments.length&&Math.abs(installments.reduce((s,p)=>s+p.amount,0)-net)>.011)throw new Error('A soma das parcelas deve ser igual ao líquido esperado.');let received=number(data.received);if(installments.length)received=number(installments.filter(p=>p.paid).reduce((s,p)=>s+p.amount,0));if(received>net+.001)throw new Error('O recebido não pode ser maior que o líquido esperado.');if(data.status==='Concluído'&&received+0.001<net&&!confirm('Este pedido ainda tem saldo a receber. Concluir mesmo assim?'))return;await api('save_order',{...data,id:editOrder.id,expected_updated_at:editOrder.updated_at,delivery_fee:data.delivery_fee===''?null:number(data.delivery_fee),net,received,installments});}
+ else if(type==='order'){const installments=$$('.mf-installment',f).map(row=>({amount:number($('[name=inst-amount]',row).value),due:$('[name=inst-due]',row).value,paid:$('[name=inst-paid]',row).checked}));const net=number(data.net);if(installments.length&&Math.abs(installments.reduce((s,p)=>s+p.amount,0)-net)>.011)throw new Error('A soma das parcelas deve ser igual ao líquido esperado.');let received=number(data.received);if(installments.length)received=number(installments.filter(p=>p.paid).reduce((s,p)=>s+p.amount,0));if(received>net+.001)throw new Error('O recebido não pode ser maior que o líquido esperado.');if(data.status==='Novo'&&received+0.005>=net&&(editOrder.data.e!=='Entrega'||data.delivery_fee!==''))data.status='Confirmado';await api('save_order',{...data,id:editOrder.id,expected_updated_at:editOrder.updated_at,delivery_fee:data.delivery_fee===''?null:number(data.delivery_fee),net,received,installments});}
  closeModal(true);await refresh();toast('Alterações salvas na nuvem.');
  }catch(error){if(/taxas_alteradas_atualize_antes_de_salvar/.test(error.message))error=new Error('As taxas foram alteradas em outro dispositivo. Atualize o painel e confira os valores antes de salvar novamente.');const el=$('#mf-login-error',f)||$('#mf-form-error',f);if(el){el.hidden=false;el.textContent=message(error);}else toast(message(error));}finally{if(submit)submit.disabled=false;}});
 window.addEventListener('hashchange',route);window.addEventListener('beforeunload',e=>{if((formDirty&&modal.open)||settingsDirty){e.preventDefault();e.returnValue='';}});
